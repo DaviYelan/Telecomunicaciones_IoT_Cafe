@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestion de Usuarios - Monitoreo IoT Cafe{% endblock %}
+
+
+
+{% block content %}
+<div class="header-section">
+    <div>
+        <h1 style="font-size: 2rem; font-weight: 700;">Gestion de Usuarios</h1>
+        <p style="color: var(--text-secondary);">Panel administrativo de accesos y seguridad</p>
+    </div>
+    <a href="{% url 'users:user_create' %}" class="btn btn-primary">
+        + Crear Usuario
+    </a>
+</div>
+
+<div class="table-container">
+    <table>
+        <thead>
+            <tr>
+                <th>Usuario</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Fecha Registro</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>
+                        <div class="user-info">
+                            <span class="user-name">{{ u.get_full_name }}</span>
+                            <span class="user-email">@{{ u.username }} | {{ u.email }}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="role-tag tag-{{ u.role }}">
+                            {{ u.get_role_display_name }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                            <span class="status-badge status-active">Activo</span>
+                        {% else %}
+                            <span class="status-badge status-inactive">Inactivo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {{ u.date_joined|date:"d M Y, H:i" }}
+                    </td>
+                    <td>
+                        <div class="actions-cell">
+                            <a href="{% url 'users:user_update' u.pk %}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                Editar
+                            </a>
+                            {% if u.pk != user.pk %}
+                                <form action="{% url 'users:user_toggle_active' u.pk %}" method="post" style="display: inline;">
+                                    {% csrf_token %}
+                                    {% if u.is_active %}
+                                        <button type="submit" class="btn btn-danger" style="padding: 0.4rem 0.8rem; font-size: 0.8rem;">
+                                            Desactivar
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" class="btn btn-primary" style="padding: 0.4rem 0.8rem; font-size: 0.8rem; background-color: var(--accent); box-shadow: none;">
+                                            Activar
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="5" style="text-align: center; color: var(--text-secondary); padding: 3rem 0;">
+                        No hay usuarios registrados en el sistema.
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if is_paginated %}
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem;">&laquo; Anterior</a>
+        {% endif %}
+        
+        <span style="align-self: center; font-size: 0.9rem; color: var(--text-secondary);">
+            Pagina {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}
+        </span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}" class="btn btn-secondary" style="padding: 0.4rem 0.8rem;">Siguiente &raquo;</a>
+        {% endif %}
+    </div>
+{% endif %}
+{% endblock %}

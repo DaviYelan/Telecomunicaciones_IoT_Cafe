@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Monitoreo IoT Cafe{% endblock %}
+
+
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <h1 style="font-size: 2rem; font-weight: 700;">Panel de Control</h1>
+    <p style="color: var(--text-secondary);">Bienvenido al sistema de monitoreo, {{ user.get_full_name }}</p>
+</div>
+
+<div class="dashboard-grid">
+    <!-- Perfil del usuario -->
+    <div class="card profile-card">
+        <div class="avatar-placeholder">
+            {{ user.username|slice:":1"|upper }}
+        </div>
+        <h2 style="font-size: 1.5rem; font-weight: 600;">{{ user.get_full_name }}</h2>
+        <p style="color: var(--text-secondary); font-size: 0.9rem;">@{{ user.username }}</p>
+        
+        <span class="role-badge badge-{{ user.role }}">
+            {{ user.get_role_display_name }}
+        </span>
+
+        <div class="profile-details">
+            <div class="detail-item">
+                <span class="detail-label">Email:</span>
+                <span class="detail-value">{{ user.email }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Miembro desde:</span>
+                <span class="detail-value">{{ user.date_joined|date:"d M Y" }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Estado:</span>
+                <span class="detail-value" style="color: var(--accent);">Activo</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel de acciones -->
+    <div class="actions-panel">
+        <div style="font-size: 1.2rem; font-weight: 600; margin-bottom: -0.5rem; color: var(--text-secondary);">
+            Configuracion y Seguridad
+        </div>
+
+        <a href="{% url 'users:user_update' user.pk %}" class="action-card">
+            <div class="action-info">
+                <h3>Editar Perfil</h3>
+                <p>Actualizar informacion personal y datos de contacto</p>
+            </div>
+            <span class="action-arrow">&rarr;</span>
+        </a>
+
+        <a href="{% url 'users:password_change' %}" class="action-card">
+            <div class="action-info">
+                <h3>Cambiar Contrasena</h3>
+                <p>Actualizar la contrasena de su cuenta para mayor seguridad</p>
+            </div>
+            <span class="action-arrow">&rarr;</span>
+        </a>
+
+        {% if user.is_staff or user.role == 'admin' %}
+            <div style="font-size: 1.2rem; font-weight: 600; margin-top: 1rem; margin-bottom: -0.5rem; color: var(--text-secondary);">
+                Administracion
+            </div>
+
+            <a href="{% url 'users:user_list' %}" class="action-card">
+                <div class="action-info">
+                    <h3>Gestion de Usuarios</h3>
+                    <p>Administrar cuentas de usuario, asignar roles y controlar accesos (RBAC)</p>
+                </div>
+                <span class="action-arrow">&rarr;</span>
+            </a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

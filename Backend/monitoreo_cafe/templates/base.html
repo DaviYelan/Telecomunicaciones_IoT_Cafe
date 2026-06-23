@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Monitoreo IoT Cafe{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- CSS Centralizado con soporte Claro/Oscuro -->
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <nav class="navbar">
+        <a href="{% url 'users:dashboard' %}" class="navbar-brand">
+            <span>IoT Cafe Monitoreo</span>
+        </a>
+        <ul class="navbar-nav">
+            {% if user.is_authenticated %}
+                <li><a href="{% url 'users:dashboard' %}" class="nav-link">Mi Perfil</a></li>
+                {% if user.is_staff or user.role == 'admin' %}
+                    <li><a href="{% url 'users:user_list' %}" class="nav-link">Gestion de Usuarios</a></li>
+                {% endif %}
+                <li>
+                    <form action="{% url 'users:logout' %}" method="post" style="display: inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-secondary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">Cerrar Sesion</button>
+                    </form>
+                </li>
+            {% else %}
+                <li><a href="{% url 'users:register' %}" class="nav-link">Crear Cuenta</a></li>
+                <li><a href="{% url 'users:login' %}" class="btn btn-primary">Iniciar Sesion</a></li>
+            {% endif %}
+        </ul>
+    </nav>
+
+    <main class="container">
+        {% if messages %}
+            <div class="messages-container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                        <button class="alert-close" onclick="this.parentElement.remove()">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Plataforma de Monitoreo IoT Cafe. Todos los derechos reservados.</p>
+    </footer>
+
+</body>
+</html>
